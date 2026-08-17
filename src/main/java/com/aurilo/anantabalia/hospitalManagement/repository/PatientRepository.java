@@ -15,6 +15,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface PatientRepository extends JpaRepository<Patient, Long> {
+
     Patient findByName(String name);
 
     List<Patient> findByBirthDateOrEmail(LocalDate birthDate, String email);
@@ -29,10 +30,10 @@ public interface PatientRepository extends JpaRepository<Patient, Long> {
     @Query("select p from Patient p where p.birthDate > :birthDate")
     List<Patient> findByBornAfterDate(@Param("birthDate") LocalDate birthDate);
 
-    @Query("select new com.codingshuttle.youtube.hospitalManagement.dto.BloodGroupCountResponseEntity(p.bloodGroup," +
-            " Count(p)) from Patient p group by p.bloodGroup")
-//    List<Object[]> countEachBloodGroupType();
-    List<BloodGroupCountResponseEntity> countEachBloodGroupType();
+    // Locate the method in PatientRepository.java
+    @Query("SELECT new com.aurilo.anantabalia.hospitalManagement.dto.BloodGroupCountResponseEntity(p.bloodGroup, COUNT(p)) " +
+            "FROM Patient p GROUP BY p.bloodGroup")
+    List<BloodGroupCountResponseEntity> countPatientsByBloodGroup();
 
     @Query(value = "select * from patient", nativeQuery = true)
     Page<Patient> findAllPatients(Pageable pageable);

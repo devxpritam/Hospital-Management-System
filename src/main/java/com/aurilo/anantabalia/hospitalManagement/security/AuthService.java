@@ -38,11 +38,8 @@ public class AuthService {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(loginRequestDto.getUsername(), loginRequestDto.getPassword())
         );
-
         User user = (User) authentication.getPrincipal();
-
         String token = authUtil.generateAccessToken(user);
-
         return new LoginResponseDto(token, user.getId());
     }
 

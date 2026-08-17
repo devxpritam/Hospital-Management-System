@@ -25,36 +25,60 @@ public class WebSecurityConfig {
     private final OAuth2SuccessHandler oAuth2SuccessHandler;
     private final HandlerExceptionResolver handlerExceptionResolver;
 
+
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         httpSecurity
                 .csrf(csrfConfig -> csrfConfig.disable())
+                .headers(headers -> headers
+                        .frameOptions(frameOptions -> frameOptions.sameOrigin())
+                )
                 .sessionManagement(sessionConfig ->
                         sessionConfig.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/public/**", "/auth/**").permitAll()
-                        .requestMatchers(HttpMethod.DELETE, "/admin/**")
-                            .hasAnyAuthority(APPOINTMENT_DELETE.name(),
-                                USER_MANAGE.name())
-                        .requestMatchers("/admin/**").hasRole(ADMIN.name())
-                        .requestMatchers("/doctors/**").hasAnyRole(DOCTOR.name(), ADMIN.name())
-                        .anyRequest().authenticated()
-                )
-                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
-                .oauth2Login(oAuth2 -> oAuth2
-                        .failureHandler((request, response, exception) -> {
-                            log.error("OAuth2 error: {}", exception.getMessage());
-                            handlerExceptionResolver.resolveException(request, response, null, exception);
-                        })
-                        .successHandler(oAuth2SuccessHandler)
+                        // Sabhi endpoints ko public access allow karne ke liye
+                        .anyRequest().permitAll()
                 )
                 .exceptionHandling(exceptionHandlingConfigurer ->
                         exceptionHandlingConfigurer.accessDeniedHandler((request, response, accessDeniedException) -> {
                             handlerExceptionResolver.resolveException(request, response, null, accessDeniedException);
                         }));
 
-//                .formLogin();
         return httpSecurity.build();
     }
+
+
+//    @Bean
+//    public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
+//        httpSecurity
+//                .csrf(csrfConfig -> csrfConfig.disable())
+//                .sessionManagement(sessionConfig ->
+//                        sessionConfig.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+//                .authorizeHttpRequests(auth -> auth
+//                        .requestMatchers("/public/**", "/auth/**").permitAll()
+//                        .requestMatchers(HttpMethod.DELETE, "/admin/**")
+//                            .hasAnyAuthority(APPOINTMENT_DELETE.name(),
+//                                USER_MANAGE.name())
+//                        .requestMatchers("/admin/**").hasRole(ADMIN.name())
+//                        .requestMatchers("/doctors/**").hasAnyRole(DOCTOR.name(), ADMIN.name())
+//                        .anyRequest().authenticated()
+//                )
+//                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+//                .oauth2Login(oAuth2 -> oAuth2
+//                        .failureHandler((request, response, exception) -> {
+//                            log.error("OAuth2 error: {}", exception.getMessage());
+//                            handlerExceptionResolver.resolveException(request, response, null, exception);
+//                        })
+//                        .successHandler(oAuth2SuccessHandler)
+//                )
+//                .exceptionHandling(exceptionHandlingConfigurer ->
+//                        exceptionHandlingConfigurer.accessDeniedHandler((request, response, accessDeniedException) -> {
+//                            handlerExceptionResolver.resolveException(request, response, null, accessDeniedException);
+//                        }));
+//
+////                .formLogin();
+//        return httpSecurity.build();
+//    }
 
 }
